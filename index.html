@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>自學鋼琴</title>
+<meta name="claude:search" content="平板橫放使用的自學鋼琴教室，分小朋友與大人兩種課程。麥克風聽真鋼琴或電子琴的聲音，判斷彈的音對不對；小朋友看彩色飛魚落到琴鍵，大人看五線譜，也能直接按螢幕琴鍵。有示範、慢慢彈、跟拍子三種練法，記錄星星與每天練習時間。Piano lessons, falling notes, sheet music trainer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="自學鋼琴">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Music&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1d1b1a;--bg:#fff;--soft:#efeeec;--line:#d5d2ce;--accent:#b3202c;--on:#fff;--deep:#1d1b1a}
+body.kid{--ink:#12344a;--bg:#d6eef7;--soft:#fff;--line:#a9d3e4;--accent:#e2502f;--deep:#17688f}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Huninn,"PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0 16px;min-height:44px;border-radius:12px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,p,ul{margin:0}
+[hidden]{display:none!important}
+.screen{height:100%;display:flex;flex-direction:column;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+.big{background:var(--accent);color:var(--on);font-size:19px;min-height:56px;padding:0 26px}
+.plain{background:var(--soft)}
+/* 首頁 */
+#home{flex-direction:row}
+#home button{flex:1;border-radius:0;padding:0;position:relative;overflow:hidden;text-align:left}
+#home svg{position:absolute;inset:0;width:100%;height:100%}
+#home div{position:absolute;left:clamp(18px,4vw,52px);top:calc(clamp(20px,6vh,60px) + env(safe-area-inset-top))}
+#home h1{font-size:clamp(34px,5vw,56px);line-height:1.1;font-weight:400}
+#home p{font-size:18px;margin-top:8px}
+#toKid{color:#12344a}#toAdult{color:#fff}
+/* 課程 */
+header{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;flex-wrap:wrap}
+header h2{font-size:24px;font-weight:400;flex:1;white-space:nowrap}
+#week{display:flex;gap:6px;align-items:flex-end}
+#week span{display:grid;justify-items:center;font-size:13px;line-height:1.2;gap:3px}
+#week i{width:24px;height:24px;border-radius:50%;border:2px solid var(--deep);background:linear-gradient(to top,var(--deep) var(--p),transparent var(--p))}
+#list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 16px calc(24px + env(safe-area-inset-bottom));display:grid;gap:12px;align-content:start;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+#list h3{grid-column:1/-1;margin:14px 0 0;font-size:19px;font-weight:400;border-top:2px solid var(--ink);padding-top:10px}
+#list button{background:var(--soft);text-align:left;padding:14px 16px;min-height:88px;display:grid;gap:4px;align-content:space-between;font-size:19px;line-height:1.3}
+#list button.next{background:var(--deep);color:#fff}
+.kid #list{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.kid #list button{min-height:152px;border-radius:26px;border-bottom:10px solid var(--c);font-size:31px;justify-items:center;text-align:center}
+.kid #list button.next{outline:5px solid var(--accent);background:#fff;color:inherit}
+.stars{display:inline-flex;gap:4px}
+.stars svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6}
+.stars .y{fill:#f2b81f;stroke:#c48b00}
+.kid .stars svg{width:30px;height:30px}
+.z{display:inline-flex;align-items:center;margin-right:.08em}
+.z i{font-style:normal;font-size:.4em;line-height:1.02;display:grid;justify-items:center;position:relative;margin-right:.75em}
+.z s{position:absolute;left:100%;top:40%;text-decoration:none}
+/* 練習 */
+#play header{padding-bottom:6px}
+#play h2{font-size:21px}
+select{font:inherit;color:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--soft);padding:0 8px}
+#mic{display:inline-flex;align-items:center;gap:8px;background:var(--soft)}
+#mic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#mic.live{background:var(--deep);color:#fff}
+#heard{min-width:2.6em;text-align:center}
+#stage{flex:1;position:relative;min-height:150px;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#card{position:absolute;inset:0;overflow:auto;display:grid;place-content:safe center;justify-items:center;gap:14px;padding:14px 20px;text-align:center;background:color-mix(in srgb,var(--bg) 93%,transparent)}
+#card h2{font-size:clamp(26px,4vw,38px);line-height:1.15;font-weight:400}
+#card ul{text-align:left;max-width:660px;padding-left:1.2em;display:grid;gap:5px}
+#card .stars svg{width:46px;height:46px}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.kid #card{background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.kid #card .row button{font-size:28px;min-height:84px;padding:0 28px;border-radius:24px}
+#keys{position:relative;height:clamp(130px,27vh,230px);background:#111;border-top:6px solid var(--accent);touch-action:none;margin-bottom:env(safe-area-inset-bottom)}
+.k{position:absolute;top:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:clamp(13px,1.5vw,18px);line-height:1.15;padding-bottom:8px;color:#4a4643}
+.w{height:100%;background:linear-gradient(#e9e6e0,#fff 12%);border:1px solid #8d8984;border-top:0;border-radius:0 0 7px 7px}
+.b{height:61%;background:linear-gradient(90deg,#000,#3a3735 45%,#000);border-radius:0 0 5px 5px;z-index:1;color:#fff}
+.k b{font-weight:400;display:grid;place-items:center;width:1.9em;height:1.9em;border-radius:50%;background:#1d1b1a;color:#fff;margin-bottom:4px;font-size:1.15em}
+.k.hint{background:var(--c)}.k.on{background:color-mix(in srgb,var(--c) 72%,#000);color:#fff}
+.k.bad{background:#8f8b88}
+.kid .w{border-bottom:9px solid var(--c)}
+dialog{border:0;border-radius:20px;padding:22px 24px;width:min(560px,92vw);color:var(--ink);background:#fff;font:inherit}
+dialog::backdrop{background:#0009}
+dialog h2{font-size:25px;font-weight:400;margin-bottom:10px}
+dialog label{display:flex;align-items:center;gap:12px;min-height:48px;justify-content:space-between}
+input[type=range]{width:230px;accent-color:var(--accent)}input[type=checkbox]{width:26px;height:26px;accent-color:var(--accent)}
+#meter{height:14px;border-radius:7px;background:#e4e1dd;overflow:hidden;margin:8px 0}#meter i{display:block;height:100%;width:0;background:var(--accent)}
+small{font-size:14px}
+@media(max-width:700px){#play header h2{flex-basis:50%}#home{flex-direction:column}select{max-width:110px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section id="home" class="screen">
+  <button id="toKid" aria-label="小朋友"><svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <rect width="600" height="800" fill="#d6eef7"/><circle cx="455" cy="265" r="58" fill="#ffd45e"/>
+    <path d="M0 520Q90 380 190 430Q260 340 360 420Q470 390 600 520V800H0Z" fill="#8fc9a3"/><path d="M190 430Q260 340 360 420Q330 470 300 530H230Q240 470 190 430Z" fill="#74b58c"/>
+    <path d="M0 520Q75 500 150 520T300 520T450 520T600 520V800H0Z" fill="#35a7d6"/><path d="M0 610Q75 585 150 610T300 610T450 610T600 610V800H0Z" fill="#1f86b5"/>
+    <g id="fishA" transform="translate(300 470) rotate(-18)"><path d="M-20 -14Q10 -120 92 -128Q66 -60 34 -8Z" fill="#ffc9a8"/><path d="M-130 0Q-60 -58 60 -36Q124 -22 142 4Q110 34 50 40Q-60 48 -130 0Z" fill="#e2502f"/><path d="M-126 0Q-60 44 50 40Q110 34 142 4Q40 26 -126 0Z" fill="#ffd9c4"/><path d="M-120 0L-192 -48Q-172 0 -196 46Z" fill="#e2502f"/><path d="M-10 -10Q-6 -108 -92 -150Q-94 -70 -52 -4Z" fill="#ffb087"/><circle cx="98" cy="-8" r="11" fill="#fff"/><circle cx="101" cy="-8" r="6" fill="#12344a"/></g>
+    <g fill="#d6eef7"><circle cx="120" cy="575" r="9"/><circle cx="152" cy="548" r="6"/><circle cx="96" cy="545" r="5"/></g>
+    <path d="M0 700Q75 678 150 700T300 700T450 700T600 700V800H0Z" fill="#17688f"/></svg>
+    <div><h1 id="kidName"></h1><p id="kidDay"></p></div></button>
+  <button id="toAdult" aria-label="大人"><svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <rect width="600" height="800" fill="#1d1b1a"/><path d="M0 330L600 250V470H0Z" fill="#2b2826"/><path d="M0 330L600 250V262L0 342Z" fill="#4a4542"/>
+    <path d="M190 300L420 270V440H190Z" fill="#fbfaf7"/><g stroke="#1d1b1a" stroke-width="2"><path d="M206 335L404 311M206 345L404 321M206 355L404 331M206 365L404 341M206 375L404 351M206 400L404 385M206 410L404 395M206 420L404 405"/></g>
+    <g fill="#1d1b1a"><ellipse cx="245" cy="362" rx="8" ry="6"/><ellipse cx="295" cy="349" rx="8" ry="6"/><ellipse cx="345" cy="336" rx="8" ry="6"/><path d="M251 362V322h2V362ZM301 349V309h2V349ZM351 336V296h2V336Z"/></g>
+    <rect y="470" width="600" height="14" fill="#b3202c"/><rect y="484" width="600" height="250" fill="#fff"/>
+    <g id="homeKeys"></g><rect y="734" width="600" height="66" fill="#2b2826"/><rect y="734" width="600" height="8" fill="#4a4542"/></svg>
+    <div><h1>大人</h1><p id="adultDay"></p></div></button>
+</section>
+
+<section id="course" class="screen" hidden>
+  <header><button class="plain" data-go="home">返回</button><h2 id="courseName"></h2><div id="week"></div><button class="plain" data-open="setup">設定</button></header>
+  <div id="list"></div>
+</section>
+
+<section id="play" class="screen" hidden>
+  <header>
+    <button class="plain" data-go="course">返回</button><h2 id="title"></h2>
+    <select id="hand" aria-label="哪一隻手"><option value="B">雙手</option><option value="R">右手</option><option value="L">左手</option></select>
+    <select id="part" aria-label="練哪一段"></select>
+    <select id="rate" aria-label="速度"><option value=".5">速度 50%</option><option value=".6">速度 60%</option><option value=".75">速度 75%</option><option value=".9">速度 90%</option><option value="1">原速</option></select>
+    <button id="stop" class="plain" hidden>停止</button>
+    <button id="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="heard">開麥克風</span></button>
+    <button class="plain" data-open="setup">設定</button>
+  </header>
+  <div id="stage"><canvas id="cv"></canvas><div id="card"></div></div>
+  <div id="keys"></div>
+</section>
+
+<dialog id="setup">
+  <h2>設定</h2>
+  <p id="micMsg">平板放在琴上或琴旁，按下面的按鈕，讓平板聽您彈琴。</p>
+  <div id="meter"><i></i></div>
+  <div class="row"><button id="mic2" class="big">開麥克風</button><button id="tune" class="plain">彈中央 Do 校音</button></div>
+  <label>麥克風靈敏度<input id="sens" type="range" min="1" max="10" step="1"></label>
+  <label>不同八度的同一個音也算對<input id="oct" type="checkbox"></label>
+  <label>顯示唱名（Do Re Mi）<input id="names" type="checkbox"></label>
+  <label>琴鍵亮起來提示<input id="hint" type="checkbox"></label>
+  <label>跟拍子時有節拍聲<input id="tick" type="checkbox"></label>
+  <p><small>琴聲：Salamander Grand Piano（Yamaha C5），Alexander Holm 錄製，CC-BY 3.0。</small></p>
+  <div class="row"><button id="closeSetup" class="plain">關閉</button></div>
+</dialog>
+
+<script src="songs.js"></script>
+<script src="ear.js"></script>
+<script src="piano.js"></script>
+<script src="voice.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
